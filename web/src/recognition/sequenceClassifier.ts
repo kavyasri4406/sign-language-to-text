@@ -1,6 +1,7 @@
 import * as tf from '@tensorflow/tfjs'
 import { FULL_FEATURE_SIZE } from '../vision/types'
 import type { Prediction, SequenceClassifier } from './types'
+import { KerasGruModel } from './kerasGru'
 
 const WINDOW_SIZE = 30 // frames (≈ 1 second at 30 fps)
 
@@ -12,7 +13,7 @@ const WINDOW_SIZE = 30 // frames (≈ 1 second at 30 fps)
  * Falls back to returning null if no model has been loaded.
  */
 export class GruSequenceClassifier implements SequenceClassifier {
-  private model: tf.LayersModel | tf.GraphModel | null = null
+  private model: tf.LayersModel | tf.GraphModel | KerasGruModel | null = null
   private window: number[][] = []
   readonly labels: string[] = []
   readonly ready = false
@@ -28,7 +29,14 @@ export class GruSequenceClassifier implements SequenceClassifier {
   /** Load from a TF.js LayersModel URL (e.g. public/models/gru-word-signs/model.json). */
   static async fromURL(url: string, labels: string[]): Promise<GruSequenceClassifier> {
     const inst = new GruSequenceClassifier()
-    inst.model = await tf.loadLayersModel(url)
+    try {
+      inst.model = await tf.loadLayersModel(url)
+    } catch (err) {
+      // Keras 3 exports (batch_shape, GRU reset_after=True) can't be loaded by
+      // tf.loadLayersModel, so run them with our own GRU implementation.
+      console.info('[SignBridge] loadLayersModel failed, using KerasGruModel:', err)
+      inst.model = await KerasGruModel.load(url)
+    }
     ;(inst as { labels: string[] }).labels = labels
     ;(inst as { ready: boolean }).ready = true
     return inst
