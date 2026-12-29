@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { FilledHand } from './ProceduralHand'
 
@@ -16,6 +16,27 @@ interface Props {
   /** 63-dim (single hand) or 159-dim (full two-hand, extracts right hand). */
   features: number[]
   className?: string
+  /**
+   * If set, the scene is rendered once, handed back as a PNG data URL, and the
+   * caller can unmount the canvas to free its WebGL context.
+   */
+  onCapture?: (dataUrl: string) => void
+}
+
+/** Renders the scene on the second frame and returns it as a PNG data URL. */
+function Capture({ onCapture }: { onCapture: (dataUrl: string) => void }) {
+  const { gl, scene, camera } = useThree()
+  const frames = useRef(0)
+  const done = useRef(false)
+  useFrame(() => {
+    if (done.current) return
+    frames.current += 1
+    if (frames.current < 2) return
+    done.current = true
+    gl.render(scene, camera)
+    onCapture(gl.domElement.toDataURL('image/png'))
+  })
+  return null
 }
 
 function featuresToVectors(features: number[]): THREE.Vector3[] {
@@ -58,7 +79,7 @@ function StaticHand({ features }: { features: number[] }) {
   )
 }
 
-export default function HandSnapshot3D({ features, className }: Props) {
+export default function HandSnapshot3D({ features, className, onCapture }: Props) {
   return (
     <div
       className={`rounded-2xl overflow-hidden bg-ink-900 ${className ?? ''}`}
@@ -74,6 +95,7 @@ export default function HandSnapshot3D({ features, className }: Props) {
         <directionalLight position={[2, 2, 2]} intensity={0.7} />
         <directionalLight position={[-1, -0.5, -1]} intensity={0.3} />
         <StaticHand features={features} />
+        {onCapture && <Capture onCapture={onCapture} />}
       </Canvas>
     </div>
   )
