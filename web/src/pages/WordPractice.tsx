@@ -1,3 +1,5 @@
+import { RequiresWordSigns } from '../components/NoWordSignsNotice'
+import { LANGUAGES } from '../config/language'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import FullCameraView from '../components/FullCameraView'
@@ -21,7 +23,7 @@ function nextWord(pool: string[], current: string | null): string {
   return options[Math.floor(Math.random() * options.length)] ?? pool[0]
 }
 
-export default function WordPractice() {
+function WordPracticePage() {
   const [searchParams] = useSearchParams()
   const preselect = searchParams.get('target')
 
@@ -60,7 +62,7 @@ export default function WordPractice() {
     setModelError(undefined)
 
     const BASE = import.meta.env.BASE_URL
-    const modelDir = language === 'psl' ? 'psl-gru-word-signs' : 'gru-word-signs'
+    const modelDir = LANGUAGES[language].wordModelDir ?? ''
     fetch(`${BASE}models/${modelDir}/vocab.json`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
@@ -244,5 +246,13 @@ export default function WordPractice() {
         </div>
       </div>
     </section>
+  )
+}
+
+export default function WordPractice() {
+  return (
+    <RequiresWordSigns title="Word Practice">
+      <WordPracticePage />
+    </RequiresWordSigns>
   )
 }

@@ -7,8 +7,8 @@ export default function About() {
         <p>
           SignBridge is a free, open-source web app that teaches sign language
           fingerspelling and interprets it live — sign in front of your camera and hear your
-          words spoken aloud. It supports American Sign Language (ASL) and Pakistan Sign
-          Language (PSL).
+          words spoken aloud. It supports American Sign Language (ASL), Pakistan Sign
+          Language (PSL) and Indian Sign Language (ISL), which it learns from your own hands.
         </p>
         <p>
           <strong className="text-ink-900">Privacy first.</strong> All computer vision runs
@@ -27,6 +27,18 @@ export default function About() {
           <strong className="text-ink-900">Open source, forever free.</strong> The entire project
           is MIT-licensed. Contributions are welcome — from code to sign-language expertise to
           donated (landmark-only) training samples via the Data Studio.
+        </p>
+        <p>
+          <strong className="text-ink-900">Credits.</strong> This version is maintained by{' '}
+          <a className="font-bold text-coral-700 underline" href="https://github.com/kavyasri4406">
+            Kavya Sri N
+          </a>
+          . It builds on{' '}
+          <a className="font-bold text-coral-700 underline" href="https://github.com/mhmdtaha091/SignBridge">
+            SignBridge by mhmdtaha091
+          </a>{' '}
+          (MIT) and adds Indian Sign Language, a sentence builder for word signs, clear hand
+          pictures for every letter, and fixes for the letter gallery and word-sign models.
         </p>
       </div>
     </section>

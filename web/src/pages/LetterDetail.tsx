@@ -1,6 +1,7 @@
+import { LANGUAGES } from '../config/language'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import HandSnapshot3D from '../components/HandSnapshot3D'
+import HandIllustration from '../components/HandIllustration'
 import { LinkButton } from '../components/ui/Button'
 import { getLetterInfo } from '../config/vocabResolver'
 import { useLanguageStore } from '../store/useLanguageStore'
@@ -44,7 +45,7 @@ export default function LetterDetail() {
         <div className="rounded-3xl bg-cream-100 border border-cream-200 p-6 text-center">
           <p className="text-8xl font-black">{info.letter}</p>
           {ref ? (
-            <HandSnapshot3D features={ref} className="mt-2 w-full aspect-square" />
+            <HandIllustration features={ref} className="mt-2 w-full aspect-square" />
           ) : (
             <div className="mt-4 text-ink-500 text-sm">
               <p className="text-5xl mb-2" aria-hidden="true">✋</p>
@@ -65,7 +66,7 @@ export default function LetterDetail() {
           <p className="mt-3 text-lg text-ink-700">{info.tip}</p>
           {info.motion && (
             <p className="mt-3 rounded-2xl bg-sky-100 text-sky-700 font-bold p-4 text-sm">
-              This letter involves motion in real ASL. SignBridge recognizes its final handshape
+              This letter involves motion in real {LANGUAGES[language].nativeName}. SignBridge recognizes its final handshape
               — follow the link below to see the full movement.
             </p>
           )}
@@ -73,25 +74,16 @@ export default function LetterDetail() {
             <LinkButton to="/practice">
               Practice it live
             </LinkButton>
-            {language === 'asl' ? (
-              <LinkButton
-                variant="secondary"
-                href={`https://www.lifeprint.com/asl101/fingerspelling/abc.htm#${info.letter.toLowerCase()}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                See it signed (Lifeprint) ↗
-              </LinkButton>
-            ) : (
-              <LinkButton
-                variant="secondary"
-                href={`https://www.youtube.com/results?search_query=PSL+pakistan+sign+language+letter+${info.letter}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Find PSL video reference ↗
-              </LinkButton>
-            )}
+            <LinkButton
+              variant="secondary"
+              href={LANGUAGES[language].letterVideoUrl(info.letter)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {language === 'asl'
+                ? 'See it signed (Lifeprint) ↗'
+                : `Watch a ${LANGUAGES[language].nativeName} video ↗`}
+            </LinkButton>
           </div>
         </div>
       </div>

@@ -37,7 +37,9 @@ export default function Interpret() {
       {mode === 'fingerspelling' ? (
         <FingerspellingInterpret key="finger" />
       ) : (
-        <WordSignInterpret key="word" />
+        <RequiresWordSigns title="">
+          <WordSignInterpret key="word" />
+        </RequiresWordSigns>
       )}
     </div>
   )
@@ -46,13 +48,16 @@ export default function Interpret() {
 // ── Fingerspelling mode ──────────────────────────────────────────────────
 
 import { useCallback, useEffect, useRef } from 'react'
-import CameraView from '../components/CameraView'
+import LetterCamera from '../components/LetterCamera'
+import { RequiresWordSigns } from '../components/NoWordSignsNotice'
+import { LANGUAGES } from '../config/language'
+import { useWordSigns } from '../config/vocabResolver'
+import { buildSentence } from '../nlp/sentence'
 import NeedsDataNotice from '../components/NeedsDataNotice'
 import { StabilityGate } from '../recognition/stability'
 import { isSpeechSupported, speak, stopSpeaking } from '../speech/tts'
 import { activeClassifier, useSignStore } from '../store/useSignStore'
 import StarterNotice from '../components/StarterNotice'
-import type { TrackedFrame } from '../vision/useHandTracking'
 
 function FingerspellingInterpret() {
   const { samples, init, loaded, usingStarter, starterAccuracy } = useSignStore()
@@ -64,11 +69,11 @@ function FingerspellingInterpret() {
 
   const gateRef = useRef(new StabilityGate())
 
-  const onFrame = useCallback((tracked: TrackedFrame) => {
+  const onFeatures = useCallback((features: number[] | null, timestampMs: number) => {
     const state = useSignStore.getState()
-    const prediction = tracked.features ? activeClassifier(state).predict(tracked.features) : null
+    const prediction = features ? activeClassifier(state).predict(features) : null
     const gate = gateRef.current
-    const emitted = gate.feed(prediction, tracked.timestampMs)
+    const emitted = gate.feed(prediction, timestampMs)
     setLive(prediction ? { label: prediction.label, confidence: prediction.confidence, progress: gate.progress } : null)
     if (emitted) setText((t) => t + emitted)
   }, [])
@@ -92,7 +97,7 @@ function FingerspellingInterpret() {
       {usingStarter && <StarterNotice accuracy={starterAccuracy} className="mt-5" />}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_minmax(300px,0.7fr)]">
-        <CameraView onFrame={onFrame}>
+        <LetterCamera onFeatures={onFeatures}>
           {live && (
             <div className="absolute bottom-4 right-4 grid place-items-center">
               <svg viewBox="0 0 100 100" className="w-24 h-24 -rotate-90" aria-hidden="true">
@@ -105,7 +110,7 @@ function FingerspellingInterpret() {
               <span className="absolute text-4xl font-black text-white">{live.label}</span>
             </div>
           )}
-        </CameraView>
+        </LetterCamera>
 
         <div className="flex flex-col gap-4">
           <div className="flex-1 min-h-40 rounded-3xl bg-cream-100 border border-cream-200 p-5 text-3xl font-extrabold tracking-wide break-words" aria-live="polite" aria-label="Recognized text">
@@ -157,7 +162,7 @@ function WordSignInterpret() {
     setModelError(undefined)
 
     const BASE = import.meta.env.BASE_URL
-    const modelDir = language === 'psl' ? 'psl-gru-word-signs' : 'gru-word-signs'
+    const modelDir = LANGUAGES[language].wordModelDir ?? ''
     fetch(`${BASE}models/${modelDir}/vocab.json`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
@@ -213,6 +218,8 @@ function WordSignInterpret() {
   useEffect(() => { setTrackingStatus(status) }, [status])
 
   const words = text.trim()
+  const multiWord = useWordSigns().map((w) => w.word).filter((w) => w.includes(' '))
+  const sentence = buildSentence(words, multiWord)
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
@@ -220,12 +227,6 @@ function WordSignInterpret() {
         Sign a word in front of the camera. Hold the sign for a beat — when recognized, it's
         added to the text. Press <strong>Speak</strong> to hear it aloud.
       </p>
-      {language === 'psl' && modelStatus === 'error' && (
-        <div className="mt-5 p-4 rounded-2xl bg-sun-50 border border-sun-200 text-ink-700 text-sm">
-          ⚠️ PSL word-sign model not found. You can still use the ABC fingerspelling
-          mode for PSL — record your own samples in the Data Studio.
-        </div>
-      )}
       <ModelStatusBanner
         status={modelStatus}
         vocabSize={modelVocabSize}
@@ -256,11 +257,17 @@ function WordSignInterpret() {
             {text || <span className="text-ink-300 text-xl font-bold">Recognized words appear here…</span>}
             <span className="inline-block w-0.5 h-7 bg-coral-500 align-middle animate-pulse ml-0.5" />
           </div>
+          <div className="rounded-3xl bg-white border-2 border-leaf-500/40 p-4" aria-live="polite">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-leaf-600">✨ Sentence</p>
+            <p className="mt-1 text-xl font-bold text-ink-900">
+              {sentence || <span className="text-ink-300 text-base">Signs become a readable sentence here — try “want go home”.</span>}
+            </p>
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setText((t) => t + ' ')} className="px-4 py-3 rounded-2xl bg-cream-100 hover:bg-cream-200 border-2 border-cream-300 font-extrabold transition-colors">Space</button>
             <button type="button" onClick={() => setText((t) => t.split(' ').slice(0, -1).join(' '))} className="px-4 py-3 rounded-2xl bg-cream-100 hover:bg-cream-200 border-2 border-cream-300 font-extrabold transition-colors">⌫ Undo word</button>
             <button type="button" onClick={() => { setText(''); stopSpeaking(); gateRef.current.reset() }} className="px-4 py-3 rounded-2xl bg-coral-50 hover:bg-coral-100 text-coral-700 font-extrabold transition-colors">Clear</button>
-            <button type="button" onClick={() => speak(words)} disabled={!words || !isSpeechSupported()} className="px-4 py-3 rounded-2xl bg-leaf-500 hover:bg-leaf-600 text-white font-extrabold disabled:opacity-50 shadow-soft transition-colors">🔊 Speak</button>
+            <button type="button" onClick={() => speak(sentence || words)} disabled={!words || !isSpeechSupported()} className="px-4 py-3 rounded-2xl bg-leaf-500 hover:bg-leaf-600 text-white font-extrabold disabled:opacity-50 shadow-soft transition-colors">🔊 Speak sentence</button>
           </div>
         </div>
       </div>

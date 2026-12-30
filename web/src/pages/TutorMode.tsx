@@ -1,3 +1,4 @@
+import { RequiresWordSigns } from '../components/NoWordSignsNotice'
 import { useCallback, useEffect, useRef, useState } from 'react'
 // (Link unused in current tutor flow — kept for future lesson navigation)
 import AvatarView from '../components/AvatarView'
@@ -19,7 +20,7 @@ type Phase = 'pick' | 'watch' | 'record' | 'score'
 
 const DEFAULT_LESSON = ['hello', 'thank you', 'yes', 'no', 'love']
 
-export default function TutorMode() {
+function TutorModePage() {
   const words = useWordSigns()
   const language = useLanguageStore((s) => s.language)
   const init = useSignStore((s) => s.init)
@@ -311,5 +312,13 @@ export default function TutorMode() {
         </div>
       )}
     </section>
+  )
+}
+
+export default function TutorMode() {
+  return (
+    <RequiresWordSigns title="Tutor">
+      <TutorModePage />
+    </RequiresWordSigns>
   )
 }

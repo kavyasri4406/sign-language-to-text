@@ -5,7 +5,7 @@ const features = [
   {
     emoji: '📖',
     title: 'Learn the alphabet',
-    body: 'A friendly A–Z gallery of handshapes with tips for getting each one right. ASL and PSL.',
+    body: 'A friendly A–Z gallery of handshapes with tips for getting each one right. ASL, PSL and ISL.',
     to: '/learn',
     color: 'bg-sun-100',
   },
@@ -40,7 +40,7 @@ export default function Landing() {
         <p className="mt-6 text-lg text-ink-700 max-w-2xl mx-auto text-balance">
           SignBridge teaches you sign language with live feedback from your webcam — and turns your signing
           into spoken words. No account, no servers, no cost. Your camera feed never leaves your
-          device. ASL and PSL supported.
+          device. ASL, PSL and ISL supported.
         </p>
         <div className="mt-8 flex flex-wrap gap-3 justify-center">
           <LinkButton to="/learn" size="lg">

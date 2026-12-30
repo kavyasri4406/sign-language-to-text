@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import CameraView from '../components/CameraView'
+import LetterCamera from '../components/LetterCamera'
 import NeedsDataNotice from '../components/NeedsDataNotice'
 import { useLetters } from '../config/vocabResolver'
-import { useLanguageStore } from '../store/useLanguageStore'
 import Button from '../components/ui/Button'
 import { StabilityGate } from '../recognition/stability'
 import { useProgressStore } from '../store/useProgressStore'
@@ -13,7 +12,6 @@ import {
   useSignStore,
 } from '../store/useSignStore'
 import StarterNotice from '../components/StarterNotice'
-import type { TrackedFrame } from '../vision/useHandTracking'
 
 type Verdict = { kind: 'correct' } | { kind: 'wrong'; saw: string } | null
 
@@ -24,7 +22,6 @@ function nextLetter(pool: string[], current: string | null): string {
 
 export default function Practice() {
   const letters = useLetters()
-  const language = useLanguageStore((s) => s.language)
   const { samples, init, loaded, usingStarter, starterSamples, starterAccuracy } = useSignStore()
   const { streak, bestStreak, mastery, recordAttempt } = useProgressStore()
   const [target, setTarget] = useState<string | null>(null)
@@ -70,14 +67,12 @@ export default function Practice() {
     [pool, recordAttempt],
   )
 
-  const onFrame = useCallback(
-    (tracked: TrackedFrame) => {
+  const onFeatures = useCallback(
+    (features: number[] | null, timestampMs: number) => {
       if (lockRef.current || !targetRef.current) return
       const state = useSignStore.getState()
-      const prediction = tracked.features
-        ? activeClassifier(state).predict(tracked.features)
-        : null
-      const emitted = gateRef.current.feed(prediction, tracked.timestampMs)
+      const prediction = features ? activeClassifier(state).predict(features) : null
+      const emitted = gateRef.current.feed(prediction, timestampMs)
       if (emitted) advance(emitted === targetRef.current, emitted)
     },
     [advance],
@@ -113,15 +108,6 @@ export default function Practice() {
 
       {usingStarter && <StarterNotice accuracy={starterAccuracy} className="mt-6" />}
 
-      {language === 'psl' && (
-        <div className="mt-5 p-4 rounded-2xl bg-sun-50 border border-sun-200 text-ink-700 text-sm">
-          ⚠️ PSL letter recognition is not yet available — the camera still uses the
-          ASL model. PSL uses a two-handed fingerspelling system (BANZSL) that differs
-          from ASL's one-handed alphabet. Switch to ASL for letter practice, or record
-          your own PSL samples in the Data Studio.
-        </div>
-      )}
-
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(260px,0.55fr)_1fr]">
         <div
           className={`rounded-3xl p-8 text-center self-start transition-colors ${
@@ -149,7 +135,7 @@ export default function Practice() {
           </Button>
         </div>
 
-        <CameraView onFrame={onFrame} />
+        <LetterCamera onFeatures={onFeatures} />
       </div>
 
       <div className="mt-10">

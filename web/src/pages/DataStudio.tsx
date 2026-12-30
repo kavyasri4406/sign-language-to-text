@@ -1,3 +1,4 @@
+import { isTwoHanded } from '../config/language'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import CameraView from '../components/CameraView'
 import FullCameraView from '../components/FullCameraView'
@@ -21,7 +22,7 @@ export default function DataStudio() {
     useSignStore()
   const language = useLanguageStore((s) => s.language)
   const letters = useLetters()
-  const isPsl = language === 'psl'
+  const isPsl = isTwoHanded(language)
   const [selected, setSelected] = useState('A')
   const [phase, setPhase] = useState<RecordingPhase>('idle')
   const [countdown, setCountdown] = useState(3)
@@ -384,7 +385,7 @@ export default function DataStudio() {
             <p className="text-xs text-ink-500">
               Contribute via{' '}
               <a
-                href="https://github.com/mhmdtaha091/SignBridge/issues/new?labels=community-dataset&title=Community+dataset+contribution"
+                href="https://github.com/kavyasri4406/sign-language-to-text/issues/new?title=Community+dataset+contribution"
                 target="_blank"
                 rel="noreferrer"
                 className="font-bold text-leaf-700 hover:underline"

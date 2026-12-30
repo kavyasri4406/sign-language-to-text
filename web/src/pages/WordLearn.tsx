@@ -1,3 +1,4 @@
+import { RequiresWordSigns } from '../components/NoWordSignsNotice'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LinkButton } from '../components/ui/Button'
@@ -15,7 +16,7 @@ const CATEGORY_NAMES: Record<string, string> = {
   food: 'Food & Drink',
 }
 
-export default function WordLearn() {
+function WordLearnPage() {
   const words = useWordSigns()
   const language = useLanguageStore((s) => s.language)
   const init = useSignStore((s) => s.init)
@@ -28,7 +29,7 @@ export default function WordLearn() {
   // Check if the word-sign model is available for the current language.
   useEffect(() => {
     const BASE = import.meta.env.BASE_URL
-    const modelDir = language === 'psl' ? 'psl-gru-word-signs' : 'gru-word-signs'
+    const modelDir = LANGUAGES[language].wordModelDir ?? ''
     fetch(`${BASE}models/${modelDir}/vocab.json`, { method: 'HEAD' })
       .then((r) => setModelAvailable(r.ok))
       .catch(() => setModelAvailable(false))
@@ -92,5 +93,13 @@ export default function WordLearn() {
         )}
       </div>
     </section>
+  )
+}
+
+export default function WordLearn() {
+  return (
+    <RequiresWordSigns title="Word Signs">
+      <WordLearnPage />
+    </RequiresWordSigns>
   )
 }

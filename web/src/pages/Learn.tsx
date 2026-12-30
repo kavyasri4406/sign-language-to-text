@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import LazyHandSnapshot3D from '../components/LazyHandSnapshot3D'
+import HandIllustration from '../components/HandIllustration'
 import { useLetters } from '../config/vocabResolver'
 import { referenceByLetter } from '../store/reference'
 import { useLanguageStore } from '../store/useLanguageStore'
@@ -26,7 +26,7 @@ export default function Learn() {
       <h1 className="text-4xl font-black">Learn the {LANGUAGES[language].name} alphabet</h1>
       <p className="mt-3 text-ink-700 max-w-2xl">
         Tap any letter for tips and practice. Once you record samples in the Data Studio, your
-        own hands become the 3D models on these cards.
+        own hands become the pictures on these cards.
       </p>
 
       <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -47,7 +47,7 @@ export default function Learn() {
                 )}
               </div>
               {ref ? (
-                <LazyHandSnapshot3D features={ref} className="mt-1 w-full aspect-square" />
+                <HandIllustration features={ref} className="mt-1 w-full aspect-square" />
               ) : (
                 <div className="mt-1 w-full aspect-square grid place-items-center text-4xl text-ink-300 group-hover:text-ink-500 transition-colors">
                   ✋
