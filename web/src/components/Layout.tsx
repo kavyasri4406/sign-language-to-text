@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import { useLanguageStore } from '../store/useLanguageStore'
-import { LANGUAGES } from '../config/language'
+import { LANGUAGE_LIST, type SignLanguage } from '../config/language'
 
 const navItems = [
   { to: '/learn', label: 'Letters' },
@@ -59,15 +59,19 @@ export default function Layout() {
             ))}
           </nav>
 
-          {/* Language toggle (always visible) */}
-          <button
-            type="button"
-            onClick={() => setLanguage(language === 'asl' ? 'psl' : 'asl')}
-            className="ml-auto px-2.5 py-1.5 min-h-[44px] min-w-[44px] rounded-full text-xs font-bold bg-cream-100 hover:bg-cream-200 border border-cream-200 transition-colors shrink-0"
-            title={`Switch to ${language === 'asl' ? 'Pakistani Sign Language' : 'American Sign Language'}`}
+          {/* Language picker (always visible) */}
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as SignLanguage)}
+            aria-label="Sign language"
+            className="ml-auto px-2.5 py-1.5 min-h-[44px] max-w-[11rem] sm:max-w-none rounded-full text-xs font-bold bg-cream-100 hover:bg-cream-200 border border-cream-200 transition-colors shrink-0 cursor-pointer"
           >
-            {LANGUAGES[language].flag} {LANGUAGES[language].nativeName}
-          </button>
+            {LANGUAGE_LIST.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.flag} {l.nativeName} · {l.name}
+              </option>
+            ))}
+          </select>
 
           {/* Hamburger toggle (mobile only) */}
           <button
@@ -121,7 +125,7 @@ export default function Layout() {
           </p>
           <a
             className="font-bold text-coral-700 hover:underline shrink-0"
-            href="https://github.com/mhmdtaha091/SignBridge"
+            href="https://github.com/kavyasri4406/sign-language-to-text"
             target="_blank"
             rel="noreferrer"
           >
