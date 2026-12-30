@@ -1,6 +1,6 @@
 import * as tf from '@tensorflow/tfjs'
 import { getFeatureSize } from '../vision/types'
-import type { SignLanguage } from '../config/language'
+import { LANGUAGES, type SignLanguage } from '../config/language'
 import { KnnClassifier } from './knn'
 import { MlpClassifier } from './mlp'
 import type { SampleRecord } from '../store/samplesDb'
@@ -63,8 +63,11 @@ export function loadStarter(language: SignLanguage = 'asl'): Promise<Starter> {
   if (cached) return cached
 
   const promise = (async () => {
+    if (!LANGUAGES[language].hasStarterModel) {
+      throw new Error(`no bundled starter model for ${language}`)
+    }
     const base = import.meta.env.BASE_URL
-    const langPrefix = language === 'psl' ? 'psl' : 'asl'
+    const langPrefix = language
     const expectedSize = getFeatureSize(language)
 
     const [modelRes, seedRes] = await Promise.all([
