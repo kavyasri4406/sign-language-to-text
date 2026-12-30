@@ -1,18 +1,30 @@
-# 🤟 SignBridge — Bilingual ASL + PSL Sign Language Tutor
+# 🤟 SignBridge — ASL, PSL & ISL Sign Language Tutor
 
 > **Learn sign language. Be understood.**
-> A free, open-source browser app that teaches **American Sign Language (ASL)** and **Pakistan Sign Language (PSL)** with live camera feedback — and interprets your signing into spoken words. All computer vision runs **in your browser**; your camera never leaves your device.
+> A free, open-source browser app that teaches **American Sign Language (ASL)**, **Pakistan Sign Language (PSL)** and **Indian Sign Language (ISL)** with live camera feedback — and interprets your signing into spoken words. All computer vision runs **in your browser**; your camera never leaves your device.
 
-**▶️ Live demo: [signbridge-kappa.vercel.app](https://signbridge-kappa.vercel.app)** — works out of the box; no install, no sign-up.
+**▶️ Live demo: [sign-language-to-text-4mcp.onrender.com](https://sign-language-to-text-4mcp.onrender.com)** — works out of the box; no install, no sign-up.
+
+> This version is maintained by [Kavya Sri N](https://github.com/kavyasri4406). It builds on [SignBridge by mhmdtaha091](https://github.com/mhmdtaha091/SignBridge) (MIT); see [What I added](#what-i-added).
 
 **Status: bilingual ASL + PSL — fingerspelling + word signs, with a 3D avatar tutor.** Ships with built-in recognition models and seed data for both languages, so the app recognizes signs immediately. Recording your own samples fine-tunes it to your hands. See the [roadmap](docs/ROADMAP.md) for what's next.
-
-[![CI](https://github.com/mhmdtaha091/SignBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/mhmdtaha091/SignBridge/actions/workflows/ci.yml)
 
 <p align="center">
   <em>🚧 Demo GIF coming soon — record a short clip of the Interpret + Tutor modes.<br/>
   See <a href="#contributing">Contributing</a> if you'd like to help.</em>
 </p>
+
+## What I added
+
+| Area | Change |
+|---|---|
+| 🇮🇳 **Indian Sign Language** | A third language in the picker. ISL fingerspelling is two-handed, so it uses both-hand + pose tracking. There is no public ISL model to ship, so SignBridge learns ISL from your own hands in the Data Studio, and every letter links to an ISLRTC video. Word-sign screens say clearly that ISL words are coming soon instead of showing a broken model. |
+| ✨ **Sentence builder** | Interpret → Words turns signs into readable English as you go: `want go home` → *"I want to go home."*, `please help` → *"Help, please!"*. Small rule-based grammar, runs instantly in the browser, and **Speak sentence** reads it aloud. |
+| ✋ **Clear letter pictures** | The 3D hand cards were hard to read and broke when many were on screen. Each letter is now a flat, emoji-style hand drawn from the recorded handshape, with the thumb highlighted so fist letters (A, E, M, N, S, T) are easy to tell apart. Plain SVG, so it loads instantly. |
+| 🧠 **Word models fixed** | The bundled word-sign models were exported with Keras 3, which TensorFlow.js can't load. A small custom GRU runner now runs them directly, so word practice and interpreting work again. |
+| 🐛 **Bug fixes** | Samples are now stored per language (they used to mix), the app reloads the right models when you switch language, and two-handed alphabets use two-hand tracking in Practice and Interpret. |
+
+94 unit tests across 10 files pass (`npm test`), up from 63.
 
 ## Metrics
 
@@ -122,7 +134,7 @@ Requires Node 20+ and a webcam. First load downloads the MediaPipe hand model (~
 
 ## Honest scope
 
-SignBridge recognizes **fingerspelling and a fixed vocabulary of word signs** in ASL and PSL. It is **not** a conversational sign-language translator — full sign language translation, with its grammar of motion, space, and facial expression, remains an open research problem. PSL word-sign recognition uses a community-contributed dataset and is less accurate than the ASL model; we're working to improve it. We say this up front out of respect for the Deaf community and the depth of their languages. Learn from Deaf teachers; use SignBridge to practice and to bridge small moments.
+SignBridge recognizes **fingerspelling and a fixed vocabulary of word signs** in ASL and PSL, and ISL fingerspelling trained on your own hands. It is **not** a conversational sign-language translator — full sign language translation, with its grammar of motion, space, and facial expression, remains an open research problem. PSL word-sign recognition uses a community-contributed dataset and is less accurate than the ASL model; we're working to improve it. We say this up front out of respect for the Deaf community and the depth of their languages. Learn from Deaf teachers; use SignBridge to practice and to bridge small moments.
 
 ## Contributing
 
