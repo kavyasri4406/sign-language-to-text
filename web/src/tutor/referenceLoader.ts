@@ -33,7 +33,7 @@ export async function loadReferenceTrajectory(
 
   try {
     const BASE = import.meta.env.BASE_URL
-    const prefix = language === 'psl' ? 'psl/' : ''
+    const prefix = language === 'asl' ? '' : `${language}/`
     const resp = await fetch(`${BASE}references/${prefix}${word.toLowerCase()}.json`)
     if (!resp.ok) return null
     const data: { word: string; frames: number[][]; numFrames: number } =
