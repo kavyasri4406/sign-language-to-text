@@ -18,16 +18,19 @@ import {
   type WordInfo,
 } from './vocab'
 import { PSL_LETTERS, PSL_WORD_SIGNS } from './pslVocab'
+import { ISL_LETTERS, ISL_WORD_SIGNS } from './islVocab'
 import type { SignLanguage } from './language'
 
 const letterMap: Record<SignLanguage, LetterInfo[]> = {
   asl: ASL_LETTERS,
   psl: PSL_LETTERS,
+  isl: ISL_LETTERS,
 }
 
 const wordMap: Record<SignLanguage, WordInfo[]> = {
   asl: ASL_WORDS,
   psl: PSL_WORD_SIGNS,
+  isl: ISL_WORD_SIGNS,
 }
 
 /** Get letters for the active language (non-reactive — call in callbacks). */
