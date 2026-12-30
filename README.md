@@ -10,8 +10,7 @@
 **Status: bilingual ASL + PSL — fingerspelling + word signs, with a 3D avatar tutor.** Ships with built-in recognition models and seed data for both languages, so the app recognizes signs immediately. Recording your own samples fine-tunes it to your hands. See the [roadmap](docs/ROADMAP.md) for what's next.
 
 <p align="center">
-  <em>🚧 Demo GIF coming soon — record a short clip of the Interpret + Tutor modes.<br/>
-  See <a href="#contributing">Contributing</a> if you'd like to help.</em>
+  <img src="docs/demo.gif" alt="SignBridge demo: emoji-style letter pictures, a letter page, and switching between ASL, PSL and ISL" width="860" />
 </p>
 
 ## What I added
@@ -131,6 +130,23 @@ npm run build   # production build (static, deployable anywhere)
 ```
 
 Requires Node 20+ and a webcam. First load downloads the MediaPipe hand model (~few MB, then cached).
+
+### Build the ISL starter model
+
+ISL ships without a bundled model, so a new visitor has to record their own samples first. To bundle one:
+
+1. In the app, pick 🇮🇳 ISL, record every letter in the **Data Studio** (15+ samples each, moving your hands a little), then press **Export JSON**.
+2. Train the starter from that file:
+
+   ```bash
+   cd web
+   node scripts/train-isl-starter.mjs ~/Downloads/signbridge-samples-YYYY-MM-DD.json
+   ```
+
+   It trains the same 128→64 network as the ASL and PSL starters, prints accuracy on a held-out 15% of your samples, and lists any letters worth re-recording. It writes `public/models/isl-default/model.json` and `public/seed/isl-fingerspelling.json`.
+3. Set `hasStarterModel: true` for `isl` in `src/config/language.ts`.
+
+Samples from more than one signer make the model work better for other people.
 
 ## Honest scope
 
