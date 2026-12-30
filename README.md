@@ -7,7 +7,7 @@
 
 > This version is maintained by [Kavya Sri N](https://github.com/kavyasri4406). It builds on [SignBridge by mhmdtaha091](https://github.com/mhmdtaha091/SignBridge) (MIT); see [What I added](#what-i-added).
 
-**Status: bilingual ASL + PSL — fingerspelling + word signs, with a 3D avatar tutor.** Ships with built-in recognition models and seed data for both languages, so the app recognizes signs immediately. Recording your own samples fine-tunes it to your hands. See the [roadmap](docs/ROADMAP.md) for what's next.
+**Status: ASL + PSL fingerspelling and word signs, ISL fingerspelling, with a 3D avatar tutor.** ASL and PSL ship with built-in recognition models and seed data, so the app recognizes signs immediately; ISL learns from your own samples. Recording your own samples fine-tunes it to your hands. See the [roadmap](docs/ROADMAP.md) for what's next.
 
 <p align="center">
   <img src="docs/demo.gif" alt="SignBridge demo: emoji-style letter pictures, a letter page, and switching between ASL, PSL and ISL" width="860" />
